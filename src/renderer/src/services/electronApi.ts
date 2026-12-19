@@ -9,5 +9,8 @@ export const electronService: ElectronApi = {
   },
   ping: async (): Promise<string> => {
     return window.electronApi.ping()
+  },
+  pickVideos: async (): Promise<string[]> => {
+    return window.electronApi.pickVideos()
   }
 }

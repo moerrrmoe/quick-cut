@@ -10,4 +10,5 @@ export interface AppInfo {
 export interface ElectronApi {
   getAppInfo: () => Promise<AppInfo>
   ping: () => Promise<string>
+  pickVideos: () => Promise<string[]>
 }

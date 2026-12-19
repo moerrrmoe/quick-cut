@@ -14,6 +14,11 @@ export const HomePage: FC = () => {
     setPingResult(response)
   }
 
+  const handlePickVideos = async (): Promise<void> => {
+    const videos = await electronService.pickVideos()
+    alert(JSON.stringify(videos))
+  }
+
   const mockVideos = [
     {
       no: 1,
@@ -48,7 +53,7 @@ export const HomePage: FC = () => {
         <p style={{
           color: "#6C6667"
         }}>Probe keyframes, verify codec parity for lossless concatenation, and queue multi-track captures. </p>
-        <Button sx={{ backgroundColor: '#FFB3AD', color: '#710C15' }} className='import-button' variant="contained">Import Files</Button>
+        <Button onClick={() => handlePickVideos()} sx={{ backgroundColor: '#FFB3AD', color: '#710C15' }} className='import-button' variant="contained">Import Files</Button>
       </section>
       {/* video drop section */}
       <h2 className='queue-title'>Loaded Queue</h2>
