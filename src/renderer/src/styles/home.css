@@ -1,0 +1,40 @@
+.dropzone {
+    border: 2px dashed #FFB3AD;
+    padding: 20px;
+    text-align: center;
+    margin: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-radius: 10px;
+    align-items: center;
+    background-color: #100E0F;
+}
+
+.import-button {
+    cursor: pointer;
+    width: 200px;
+}
+
+.queue-title {
+    font-size: 20px;
+    font-weight: 500;
+    margin: 20px;
+}
+
+.queue {
+    background-color: #1D1B1C;
+    margin: 20px;
+    border-radius: 10px;
+    border: 1px solid #3D3637;
+}
+
+.proceed {
+    margin: 20px;
+    border-radius: 10px;
+    background-color: #252223;
+    padding: 10px;
+    border: 1px solid #3D3637;
+    display: flex;
+    justify-content: flex-end;
+}

@@ -1,0 +1,19 @@
+appId: com.quickcut.app
+productName: QuickCut
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.*'
+  - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+mac:
+  category: public.app-category.utilities
+win:
+  executableName: quickcut
+linux:
+  target:
+    - AppImage
+    - deb
