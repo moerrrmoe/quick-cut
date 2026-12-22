@@ -1,4 +1,4 @@
-import type { AppInfo, ElectronApi } from '@shared/types/ipc'
+import type { AppInfo, ElectronApi, PickedVideo } from '@shared/types/ipc'
 
 /**
  * Provides safe access to the Electron preload bridge.
@@ -10,7 +10,7 @@ export const electronService: ElectronApi = {
   ping: async (): Promise<string> => {
     return window.electronApi.ping()
   },
-  pickVideos: async (): Promise<string[]> => {
+  pickVideos: async (): Promise<PickedVideo[]> => {
     return window.electronApi.pickVideos()
   }
 }
