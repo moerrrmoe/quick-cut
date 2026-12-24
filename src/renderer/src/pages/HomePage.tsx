@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type FC, type SetStateAction } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { useAppInfo } from '../hooks/useAppInfo'
 import { electronService } from '../services/electronApi'
@@ -106,6 +107,7 @@ interface QueueItem {
 }
 
 export const HomePage: FC = () => {
+  const navigate = useNavigate()
   const { appInfo, error, loading } = useAppInfo()
   const [pingResult, setPingResult] = useState<string | null>(null)
   const [selectedQueueId, setSelectedQueueId] = useState<number | null>(null)
@@ -221,7 +223,10 @@ export const HomePage: FC = () => {
           </Table>
         </TableContainer>
       </section>
-      <section className='proceed'>
+      <section className='proceed' style={{ gap: '8px', alignItems: 'center' }}>
+        <Button variant="outlined" sx={styles.buttons} onClick={() => navigate('/export')}>
+          Test Export
+        </Button>
         <Button sx={styles.proceed} variant="contained">Proceed</Button>
       </section>
     </main>
