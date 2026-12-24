@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react'
+import { useState, type Dispatch, type FC, type SetStateAction } from 'react'
 import { AppHeader } from '../components/AppHeader'
 import { useAppInfo } from '../hooks/useAppInfo'
 import { electronService } from '../services/electronApi'
@@ -9,7 +9,27 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import TuneIcon from '@mui/icons-material/Tune';
 
-const ManageQueue = ({ open, onClose, videos }: { open: boolean; onClose: () => void, videos: QueueVideo[] }) => {
+const ManageQueue = ({ open, onClose, videos, setVideos }: { open: boolean; onClose: () => void; videos: QueueVideo[]; setVideos: Dispatch<SetStateAction<QueueVideo[]>> }) => {
+  const handleMoveUp = (index: number) => {
+    setVideos((prev) => {
+      if (index <= 0) return prev
+      const newQueue = [...prev]
+      const [removed] = newQueue.splice(index, 1)
+      newQueue.splice(index - 1, 0, removed)
+      return newQueue
+    })
+  }
+
+  const handleMoveDown = (index: number) => {
+    setVideos((prev) => {
+      if (index >= prev.length - 1) return prev
+      const newQueue = [...prev]
+      const [removed] = newQueue.splice(index, 1)
+      newQueue.splice(index + 1, 0, removed)
+      return newQueue
+    })
+  }
+
   return (
     <Dialog
       open={open}
@@ -52,10 +72,10 @@ const ManageQueue = ({ open, onClose, videos }: { open: boolean; onClose: () => 
                     <TableCell sx={styles.tableCell}>
                       <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                         <Button variant="outlined" sx={styles.modalDeleteButton}>Delete</Button>
-                        <Button disabled={i === 0} sx={styles.buttons}>
+                        <Button disabled={i === 0} sx={styles.buttons} onClick={() => handleMoveUp(i)}>
                           <ArrowUpwardIcon sx={{ fontSize: "12px", color: i === 0 ? "#3D3637" : "#C29F9C" }} />
                         </Button>
-                        <Button disabled={i === videos.length - 1} sx={styles.buttons}>
+                        <Button disabled={i === videos.length - 1} sx={styles.buttons} onClick={() => handleMoveDown(i)}>
                           <ArrowDownwardIcon sx={{ fontSize: "12px", color: i === videos.length - 1 ? "#3D3637" : "#C29F9C" }} />
                         </Button>
                       </div>
@@ -88,7 +108,7 @@ interface QueueItem {
 export const HomePage: FC = () => {
   const { appInfo, error, loading } = useAppInfo()
   const [pingResult, setPingResult] = useState<string | null>(null)
-  const [open, setOpen] = useState(false)
+  const [selectedQueueId, setSelectedQueueId] = useState<number | null>(null)
   const [mockQueues, setMockQueues] = useState<QueueItem[]>([])
 
   const handlePing = async (): Promise<void> => {
@@ -171,14 +191,30 @@ export const HomePage: FC = () => {
                   <TableCell sx={styles.tableCell}>{q.quantity}</TableCell>
                   <TableCell sx={styles.tableCell}>{q.total_duration}</TableCell>
                   <TableCell sx={{ ...styles.tableCell, display: "flex", alignItems: "center", gap: "4px" }}>
-                    <Button sx={styles.buttons} variant='outlined' onClick={() => setOpen(true)}>
+                    <Button sx={styles.buttons} variant='outlined' onClick={() => setSelectedQueueId(q.id)}>
                       <TuneIcon sx={{ fontSize: "12px" }} />
                       <span style={styles.buttonText}>Manage</span>
                     </Button>
                     <Button disabled={i === 0} sx={{ ...styles.buttons }} onClick={() => handleMoveUp(i)}><ArrowUpwardIcon sx={{ fontSize: "12px", color: i === 0 ? "#3D3637" : "#C29F9C" }} /></Button>
                     <Button disabled={i === mockQueues.length - 1} sx={{ ...styles.buttons }} onClick={() => handleMoveDown(i)}><ArrowDownwardIcon sx={{ fontSize: "12px", color: i === mockQueues.length - 1 ? "#3D3637" : "#C29F9C" }} /></Button>
                   </TableCell>
-                  <ManageQueue open={open} onClose={() => setOpen(false)} videos={q.videos} />
+                  <ManageQueue
+                    open={selectedQueueId === q.id}
+                    onClose={() => setSelectedQueueId(null)}
+                    videos={q.videos}
+                    setVideos={(updater) => {
+                      setMockQueues((prev) =>
+                        prev.map((item) =>
+                          item.id === q.id
+                            ? {
+                              ...item,
+                              videos: typeof updater === 'function' ? updater(item.videos) : updater
+                            }
+                            : item
+                        )
+                      )
+                    }}
+                  />
                 </TableRow>
               ))}
             </TableBody>
