@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type FC, type SetStateAction } from 'react'
 import { useNavigate } from 'react-router-dom'
+import type { PickedVideo } from '@shared/types/ipc'
 import { AppHeader } from '../components/AppHeader'
 import { useAppInfo } from '../hooks/useAppInfo'
 import { electronService } from '../services/electronApi'
@@ -92,8 +93,7 @@ const ManageQueue = ({ open, onClose, videos, setVideos }: { open: boolean; onCl
   )
 }
 
-interface QueueVideo {
-  name: string
+interface QueueVideo extends PickedVideo {
   size: string
   duration: string
 }
@@ -121,7 +121,6 @@ export const HomePage: FC = () => {
   const handlePickVideos = async (): Promise<void> => {
     const videos = await electronService.pickVideos()
     if (videos.length === 0) return
-    alert(JSON.stringify(videos))
     setMockQueues((prev) => [
       ...prev,
       {
@@ -130,9 +129,9 @@ export const HomePage: FC = () => {
         quantity: videos.length,
         total_duration: Number(videos.reduce((acc, v) => acc + v.metadata.duration, 0).toFixed(2)),
         videos: videos.map((v) => ({
-          name: v?.name,
+          ...v,
           size: '100MB',
-          duration: '10:00'
+          duration: `${v.metadata.duration.toFixed(1)}s`
         }))
       }
     ])
@@ -158,6 +157,11 @@ export const HomePage: FC = () => {
   }
 
 
+
+  const handleProceed = (): void => {
+    if (mockQueues.length === 0) return
+    navigate('/export', { state: { queues: mockQueues } })
+  }
 
   return (
     <main>
@@ -227,7 +231,14 @@ export const HomePage: FC = () => {
         <Button variant="outlined" sx={styles.buttons} onClick={() => navigate('/export')}>
           Test Export
         </Button>
-        <Button sx={styles.proceed} variant="contained">Proceed</Button>
+        <Button
+          sx={styles.proceed}
+          variant="contained"
+          disabled={mockQueues.length === 0}
+          onClick={handleProceed}
+        >
+          Proceed
+        </Button>
       </section>
     </main>
   )

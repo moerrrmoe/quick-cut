@@ -1,3 +1,5 @@
+import type { IPC_CHANNELS } from '@shared/constants/ipcChannels'
+
 export interface AppInfo {
   name: string
   version: string
@@ -47,8 +49,34 @@ export interface PickedVideo extends VideoMetadata {
   path: string
 }
 
+export interface EncodingProgress {
+  jobIndex: number
+  totalJobs: number
+  fileName: string
+  filePath: string
+  percent: number
+  overallPercent: number
+  fps: number
+  timemark: string
+  status: 'encoding' | 'completed' | 'error'
+  error?: string
+}
+
+export type IpcEvents = {
+  [IPC_CHANNELS.APP_GET_INFO]: () => AppInfo
+  [IPC_CHANNELS.APP_PING]: () => string
+  [IPC_CHANNELS.VIDEOS_PICK_MULTIPLE]: () => PickedVideo[]
+  [IPC_CHANNELS.ENCODE_START_BATCH]: (videos: PickedVideo[]) => string
+}
+
+export type IpcRendererEvents = {
+  [IPC_CHANNELS.ENCODE_PROGRESS]: [progress: EncodingProgress]
+}
+
 export interface ElectronApi {
   getAppInfo: () => Promise<AppInfo>
   ping: () => Promise<string>
   pickVideos: () => Promise<PickedVideo[]>
+  startBatchEncode: (videos: PickedVideo[]) => Promise<string>
+  onEncodingProgress: (callback: (progress: EncodingProgress) => void) => () => void
 }

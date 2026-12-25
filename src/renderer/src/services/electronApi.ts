@@ -1,4 +1,4 @@
-import type { AppInfo, ElectronApi, PickedVideo } from '@shared/types/ipc'
+import type { AppInfo, ElectronApi, EncodingProgress, PickedVideo } from '@shared/types/ipc'
 
 /**
  * Provides safe access to the Electron preload bridge.
@@ -12,5 +12,11 @@ export const electronService: ElectronApi = {
   },
   pickVideos: async (): Promise<PickedVideo[]> => {
     return window.electronApi.pickVideos()
+  },
+  startBatchEncode: async (videos: PickedVideo[]): Promise<string> => {
+    return window.electronApi.startBatchEncode(videos)
+  },
+  onEncodingProgress: (callback: (progress: EncodingProgress) => void): (() => void) => {
+    return window.electronApi.onEncodingProgress(callback)
   }
 }
