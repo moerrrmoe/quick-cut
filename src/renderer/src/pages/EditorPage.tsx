@@ -10,17 +10,73 @@ import ContentCutOutlinedIcon from '@mui/icons-material/ContentCutOutlined';
 import { useLocation } from 'react-router-dom';
 
 
+interface VideoHistoryEntry {
+    id: number
+    videos: any[]
+}
+
 function EditorPage() {
     const location = useLocation();
     const [playing, setPlaying] = useState(false);
     const state = location.state;
-    const [videos, setVideos] = useState([]);
+    const [videos, setVideos] = useState<any[]>([]);
+    const [videosHistory, setVideosHistory] = useState<VideoHistoryEntry[]>([]);
+    const [undoDisabled, setUndoDisabled] = useState(false);
+    const [redoDisabled, setRedoDisabled] = useState(false);
 
     useEffect(() => {
-        if (state.videos && state.videos.length > 0) {
-            setVideos(state.videos);
+        if (state?.videos && state.videos.length > 0) {
+            setVideos(state.videos.map((v: any) => { v.start = 0; v.end = v.duration; return v }));
+            setVideosHistory([{ id: 1, videos: [...state.videos.map((v: any) => { v.start = 0; v.end = v.duration; return v })] }]);
         }
-    }, [state])
+    }, [state?.videos])
+
+    useEffect(() => {
+        if (videosHistory.length > 1) {
+            setUndoDisabled(false);
+        } else {
+            setUndoDisabled(true);
+        }
+        if (videosHistory.length > 1) {
+            setRedoDisabled(false);
+        } else {
+            setRedoDisabled(true);
+        }
+    }, [videosHistory])
+
+    const addVideoHistory = (newVideos: any[]) => {
+        setVideosHistory([...videosHistory, { id: videosHistory.length + 1, videos: [...newVideos] }]);
+    }
+
+    const cutVideo = (videoId: number, cutTime: number) => {
+        const parent = videos.find((v: any) => v.id === videoId);
+        const firstChild = {
+            ...parent,
+            end: cutTime,
+        }
+        const secondChild = {
+            ...parent,
+            start: cutTime + 1,
+            end: parent.end
+        }
+
+        const newVideos = [...videos];
+        newVideos.splice(newVideos.indexOf(parent), 1, firstChild, secondChild);
+        setVideos(newVideos);
+        addVideoHistory(newVideos);
+    }
+
+    const undo = () => {
+        const lastState = videosHistory[videosHistory.length - 1];
+        setVideos(lastState.videos);
+    }
+
+    const redo = () => {
+        const nextState = videosHistory[videosHistory.length + 1];
+        setVideos(nextState.videos);
+    }
+
+
 
     return (
         <main className="flex flex-col h-screen w-screen">
